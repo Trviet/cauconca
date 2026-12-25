@@ -136,6 +136,8 @@ function human(look, key, pose, f, dir) {
   if (!sit) { const ly = by + 14; R(g, L.pants, X - 4 + (st[0] > 0 ? 1 : 0) + (st[0] < 0 ? -1 : 0), ly, 4, 34 - ly); R(g, mix(L.pants, '#0c1024', .3), X + 1 + (st[1] > 0 ? 1 : st[1] < 0 ? -1 : 0), ly, 4, 34 - ly);
     R(g, '#3a2620', X - 4 + (st[0] > 0 ? 1 : st[0] < 0 ? -1 : 0), 33, 5, 2); R(g, '#3a2620', X + 1 + (st[1] > 0 ? 1 : st[1] < 0 ? -1 : 0), 33, 5, 2); }
   else { R(g, L.pants, X - 5, by + 13, 11, 5); }
+  if (L.suit > 1) { R(g, '#e8d23a', X - 9, by + 5, 4, 10); R(g, '#b89a1c', X - 9, by + 5, 1, 10); R(g, '#c8d0d8', X - 8, by + 3, 2, 2); }
+  if (L.suit > 2) { R(g, L.scarf, X - 5, 33, 9, 2); R(g, L.scarf, X + 1, 33, 9, 2); }
   // thân
   R(g, L.shirt, X - 5, by + 6, 11, 9); R(g, L.sh2, X - 5, by + 6, 3, 9); R(g, mix(L.shirt, '#ffffff', .25), X + 1, by + 7, 4, 1); R(g, L.sh2, X - 5, by + 13, 11, 1); if (!back) { R(g, L.scarf || L.sh2, X - 3, by + 5, 8, 2); R(g, mix(L.shirt, '#ffffff', .5), X + 2, by + 9, 1, 1); R(g, mix(L.shirt, '#ffffff', .5), X + 2, by + 11, 1, 1); }
   // đầu
@@ -144,6 +146,7 @@ function human(look, key, pose, f, dir) {
   else { R(g, D, X + 1, hy + 4, 1, 3); R(g, D, X + 5, hy + 4, 1, 3); R(g, '#fff', X + 1, hy + 4); R(g, '#e88a7a', X - 1, hy + 7, 2, 1); R(g, '#9c4a3c', X + 3, hy + 8, 2, 1); R(g, skd, X - 3, hy + 5, 1, 2); }
   if (L.hat === 'non') { const n = ['#f2dfa4', '#dcc07a', '#b89654']; for (let i = 0; i < 7; i++) { const ww = 2 + i * 3; R(g, n[0], X + 1 - ww / 2, hy - 6 + i, ww, 1); R(g, n[1], X + 1 - ww / 2, hy - 6 + i, ww * .35, 1); } R(g, n[2], X - 9, hy + 1, 20, 1); }
   if (L.hat === 'cap') { R(g, '#1f8a9c', X - 5, hy - 3, 11, 4); R(g, '#35b8c4', X - 2, hy - 3, 6, 2); R(g, '#14606e', X + 3, hy, 7, 1); R(g, '#fff', X + 2, hy - 2, 2, 2); }
+  if (L.suit > 2) { R(g, '#1c2a3a', X - 5, hy + 4, 12, 1); R(g, '#1c2a3a', X, hy + 2, 7, 5); R(g, '#8fe6f2', X + 1, hy + 3, 5, 3); R(g, '#fff', X + 1, hy + 3, 2, 1); }
   const hc = L.hatc;
   if (L.hat === 'santa') { const a = hc || '#d8342c'; R(g, a, X - 5, hy - 4, 11, 4); R(g, a, X - 4, hy - 6, 8, 2); R(g, a, X - 8, hy - 5, 5, 3); R(g, '#fff', X - 10, hy - 3, 3, 3); R(g, '#fff', X - 6, hy - 1, 13, 2); R(g, '#d8e4ec', X - 6, hy, 13, 1); }
   if (L.hat === 'khan') { R(g, '#1f5aa0', X - 6, hy - 3, 13, 4); R(g, '#4a90e0', X - 6, hy - 3, 13, 1); R(g, '#ffd84a', X - 6, hy - 1, 13, 1); }
@@ -281,8 +284,13 @@ function chunk(i) {
     else if (r < .8) { const w2 = 7 + p * 16, q = z === 0 ? ['#a4988a', '#7c7068', '#565050'] : [mix(G[1], '#c8d0d8', .3), G[1], G[2]]; for (let a = -w2; a <= w2; a++) { const hh = Math.sqrt(1 - (a / w2) ** 2) * w2 * .62 * (.8 + hash(a >> 2, s) * .4); for (let k = -3; k < hh; k++) R(g, k > hh * .72 ? (hash(a, k) > .4 && z < 3 ? '#6aa05a' : q[0]) : (a / w2 + hash(a >> 1, k >> 1) * .7 > .4) ? q[2] : q[1], x + a, y + 1 - k); } }
     else if (p < .5) { R(g, '#ff9c6a', x - 3, y - 2, 7, 2); R(g, '#ff9c6a', x - 1, y - 4, 3, 6); R(g, '#ffd0a4', x, y - 2); } else { R(g, '#f7e6d0', x - 2, y - 3, 6, 4); R(g, '#d8a888', x, y - 3, 1, 4); R(g, '#d8a888', x + 2, y - 3, 1, 4); } };
   for (let k = 0; k < 7; k++) { const s = i * 31 + k * 7 + 5000, x = 16 + hash(s, 1) * 96 | 0; if (X0 + x > 110) deco(x, B[x] - top, s); }
-  for (let x = 0; x < W; x++) for (let y = B[x] - top; y < H; y++) { const d = y - B[x] + top, r = hash(X0 + x, y), wv = noise1((X0 + x) / 11 + y / 9) * 6; let q = d < 2 ? mix(G[0], '#ffffff', .25) : d < 9 + wv ? G[0] : d < 26 + wv ? G[1] : G[2]; if (d < 9 + wv && d > 6 + wv && (x + y) & 1) q = G[1]; if (d < 26 + wv && d > 21 + wv && (x + y) & 1) q = G[2]; if (r > .955) q = mix(q, '#ffffff', .18); else if (r < .05) q = mix(q, '#0c1024', .22);
-    if (z === 4 && d > 5 && noise2((X0 + x) / 8, y / 5) > .8) q = '#ff6a22'; R(g, q, x, y); }
+  // chấm từng điểm vào bộ nhớ rồi dán một lần, nhanh hơn nhiều so với tô từng ô
+  const u32 = h => { const q = rgb(h); return (255 << 24 | q[2] << 16 | q[1] << 8 | q[0]) >>> 0; }, pal = [mix(G[0], '#ffffff', .25), ...G, '#ff6a22'].map(h => [u32(h), u32(mix(h, '#ffffff', .18)), u32(mix(h, '#0c1024', .22))]);
+  const im = g.createImageData(W, H), D = new Uint32Array(im.data.buffer);
+  for (let x = 0; x < W; x++) for (let y = B[x] - top; y < H; y++) { const d = y - B[x] + top; let q = 3, k = 0; const r = hash(X0 + x, y);
+    if (d < 34) { const wv = noise1((X0 + x) / 11 + y / 9) * 6, od = (x + y) & 1; q = d < 2 ? 0 : d < 9 + wv ? 1 : d < 26 + wv ? 2 : 3; if (od && d < 9 + wv && d > 6 + wv) q = 2; if (od && d < 26 + wv && d > 21 + wv) q = 3; }
+    if (r > .955) k = 1; else if (r < .05) k = 2; if (z === 4 && d > 5 && noise2((X0 + x) / 8, y / 5) > .8) { q = 4; k = 0; } D[y * W + x] = pal[q][k]; }
+  const tm = mk(W, H); tm.getContext('2d').putImageData(im, 0, 0); g.drawImage(tm, 0, 0);
   o = { c, top, gl, bot: top + H, col: G[2] }; chunks.set(i, o); if (chunks.size > 60) chunks.delete(chunks.keys().next().value); return o;
 }
 /* ---------- Vật phẩm / biểu tượng ---------- */

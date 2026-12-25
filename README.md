@@ -24,6 +24,7 @@ Hai máy nối thẳng với nhau bằng WebRTC, dùng máy ghép phòng miễn 
 |---|---|---|
 | Đi, chỉnh dây | W A S D | phím mũi tên |
 | Hành động | E | Enter |
+| Lặn, tăng tốc | F hoặc S | ↓ |
 | Nút phụ | Q | Shift phải |
 
 Tiến trình tự lưu trong trình duyệt. Muốn chuyển sang máy khác thì vào Menu, lấy mã lưu.

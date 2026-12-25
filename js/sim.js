@@ -39,7 +39,7 @@ function ctx(p) {
     if (p.hand) o.b = ['Bỏ món', 'drop'];
     return o;
   }
-  if (p.sn > 0) return o; const EV = W.E;
+  if (p.sn > 0) return o; const EV = W.E; if (p.st === 'walk' && S.gear.dive && (p.onb || p.x > 45) && !(EV && EV.k === 'ho')) o.d = ['Lặn', 'dive'];
   switch (p.st) {
     case 'walk':
       if (!p.onb && Math.abs(p.x - 14) < 27) { o.a = ['Trò chuyện', 'ui', 'talk']; return o; }
@@ -52,13 +52,15 @@ function ctx(p) {
       else if (S.gear.net && Math.abs(p.x - WINCH * B.dir) < 13) o.a = [B.net ? 'Chỉnh / kéo lưới' : 'Thả lưới', 'net'];
       else o.a = (W.E && (W.E.k === 'pir' || W.E.k === 'bos') && Math.abs(W.E.x - B.x) < 330 ? [['Ném dừa!', 'Bắn nước!', 'Bắn pháo!', 'Nã đại bác!'][S.gear.gun], 'throw'] : null) || seaAct() || ['Quăng câu', 'cast'];
       { const t = S.traps.find(t => Math.abs(t.x - absX(p)) < 46); if (t) o.b = [t.t > 0 ? 'Lồng chưa đầy' : 'Kéo lồng', 'pull']; else if (S.items.long && B.x > 230) o.b = ['Thả lồng', 'trap']; }
-      if (S.gear.dive && B.x > 230) o.d = ['Lặn', 'dive']; return o;
-    case 'helm': o.a = ['Rời tay lái', 'leave']; o.b = seaAct(); if (S.gear.eng >= 2 && S.fuel > 15 && !(B.bst > 0)) o.d = ['Tăng tốc', 'boost']; return o;
+      return o;
+    case 'helm': o.a = ['Rời tay lái', 'leave']; o.b = seaAct() || (S.gear.dive ? ['Lặn', 'dive'] : null); if (S.gear.eng >= 2 && S.fuel > 15 && !(B.bst > 0)) o.d = ['Tăng tốc', 'boost']; return o;
     case 'cast': o.a = ['Thả tay để quăng', 'x']; o.b = ['Thôi', 'cancel']; return o;
     case 'line': if (p.bt > 0) o.a = ['GIẬT CẦN!', 'hook']; o.b = ['Thu dây', 'cancel']; return o;
-    case 'fight': o.a = ['Giữ để kéo', 'reel']; o.b = ['Cắt dây', 'cancel']; return o;
+    case 'fight': o.a = ['Giữ để nâng ô', 'reel']; o.b = ['Cắt dây', 'cancel']; return o;
     case 'net': o.a = ['Kéo lưới lên', 'haul']; o.b = ['Rời tời', 'leave']; return o;
-    case 'dive': if (p.y < 14 && Math.abs(p.x - B.x) < 80) o.a = ['Lên thuyền', 'up']; else if (p.y < 14 && p.x < 120) o.a = ['Lên bến', 'pier']; else o.a = ['Bắn xiên', 'shoot']; return o;
+    case 'don': o.b = ['Thôi, cởi ra', 'undon']; return o;
+    case 'suit': if (p.onb || p.x > 45) o.a = ['Nhảy xuống', 'jump']; o.b = ['Cởi đồ', 'undon']; return o;
+    case 'dive': if (p.y < 14 && Math.abs(p.x - B.x) < 80) o.a = ['Lên thuyền', 'up']; else if (p.y < 14 && p.x < 160) o.a = ['Lên bến', 'pier']; else o.a = p.cdS > 0 ? null : [p.am > 0 ? 'Thả để bắn' : 'Giữ để ngắm', 'shoot']; return o;
   }
   return o;
 }
@@ -85,10 +87,13 @@ function act(p, w) {
   else if (k === 'boost') { B.bst = S.gear.eng >= 4 ? 3.6 : 2.4; S.fuel -= 8; ev('sfx', p.i, 'boost'); }
   else if (k === 'cast') { p.st = 'cast'; p.pw = 0; p.cd = 1; }
   else if (k === 'cancel') endLine(p);
-  else if (k === 'hook') { const f = W.fish.find(f => f.i === p.tf); if (!f) return endLine(p); p.st = 'fight'; p.ln = Math.max(24, Math.hypot(p.hx, p.hy + 34)); p.an = Math.atan2(p.hy + 34, p.hx); p.ten = .15; p.sg = 0; p.sgt = 1.2 + Math.random(); p.fs = f.s; p.sav = S.gear.rod >= 4 ? 1 : 0; f.hk = 1; p.bt = 0; if (S.bait !== 'giun') { add(S.items, S.bait, -1); if (!S.items[S.bait]) S.bait = 'giun'; } ev('sfx', p.i, 'hook'); }
-  else if (k === 'dive') { p.st = 'dive'; p.x = clamp(B.x + p.x, B.x - 62, B.x + 62); p.y = 6; p.onb = 0; p.vx = 0; p.vy = 50; p.oxy = oxyMax(); p.bg = []; p.bag = 0; p.cdS = 0; ev('sfx', p.i, 'splash'); }
-  else if (k === 'up' || k === 'pier') surface(p, k === 'pier');
-  else if (k === 'shoot') { if (p.cdS > 0) return; p.cdS = .55; let ax = p.in.x, ay = p.in.y; const m = Math.hypot(ax, ay); if (m < .3) { ax = p.dir; ay = 0; } else { ax /= m; ay /= m; } W.sp.push({ x: p.x + ax * 14, y: p.y + ay * 10, vx: ax * 330, vy: ay * 330, t: .5, o: p.i }); ev('sfx', p.i, 'spear'); }
+  else if (k === 'hook') { const f = W.fish.find(f => f.i === p.tf); if (!f) return endLine(p); p.st = 'fight'; p.ln = Math.max(24, Math.hypot(p.hx, p.hy + 34)); p.an = Math.atan2(p.hy + 34, p.hx); p.fs = f.s; fightInit(p); f.hk = 1; p.bt = 0; if (S.bait !== 'giun') { add(S.items, S.bait, -1); if (!S.items[S.bait]) S.bait = 'giun'; } ev('sfx', p.i, 'hook'); }
+  else if (k === 'dive') { p.st = 'don'; p.ck = 0; p.mv = 0; ev('sfx', p.i, 'ok'); }
+  else if (k === 'undon') { p.ck = p.st === 'don' ? 1 - p.ck : 0; p.st = 'doff'; ev('sfx', p.i, 'ok'); }
+  else if (k === 'jump') { p.st = 'jump'; p.ck = 0; if (p.onb && docked()) p.dir = 1; if (!p.onb) p.dir = 1; }
+  else if (k === 'plunge') { p.st = 'dive'; p.am = 0; p.lo = 0; p.ck = 0; p.mv = 0; p.x = p.onb ? B.x + p.x : Math.max(62, p.x); p.y = 6; p.onb = 0; p.vx = 0; p.vy = 50; p.oxy = oxyMax(); p.bg = []; p.bag = 0; p.cdS = 0; ev('sfx', p.i, 'splash'); }
+  else if (k === 'up' || k === 'pier') { const d = Math.sign(p.x - B.x) || 1; surface(p, k === 'pier'); p.ck = 0; p.st = 'climb'; if (p.onb) { p.x = d * DECK; p.dir = -d; } ev('sfx', p.i, 'splash'); }
+  else if (k === 'fire') { const ax = Math.cos(p.aa), ay = Math.sin(p.aa), v = 330 * (1 + .35 * p.am); p.cdS = .55; W.sp.push({ x: p.x + ax * 14, y: p.y + ay * 10, vx: ax * v, vy: ay * v, t: .5 + .12 * p.am, o: p.i, pw: p.am >= 1 ? 1 : 0 }); p.am = 0; ev('sfx', p.i, 'spear'); }
   else if (k === 'trap') { add(S.items, 'long', -1); S.traps.push({ x: Math.round(absX(p)), t: 5 }); ev('sfx', p.i, 'splash'); }
   else if (k === 'pull') { const j = S.traps.findIndex(t => Math.abs(t.x - absX(p)) < 46), t = S.traps[j]; if (!t || t.t > 0) return ev('msg', p.i, 'wait'); S.traps.splice(j, 1); add(S.items, 'long'); const z = zoneAt(t.x), c = FISH.filter(f => f.trap && f.z.includes(z)), n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) gain(pick(c).i, p.i, 'trapped'); }
 }
@@ -98,7 +103,7 @@ const bufOn = k => !!(S.bf && S.bf[0] === k);
 function endLine(p) { const f = W.fish.find(f => f.i === p.tf); if (f) { f.hk = 0; f.tg = -1; f.scare = 2; } p.tf = 0; p.fs = -1; p.bt = 0; p.st = 'walk'; p.ten = 0; p.sg = 0; }
 function haul(who) { const B = W.boat; B.net = 0; ev('sfx', who, 'splash'); if (!B.nc.length) ev('msg', who, 'empty'); for (const s of B.nc) if (!gain(s, who, 'netted')) break; B.nc = []; }
 function surface(p, pier, lose) {
-  p.st = 'walk'; if (pier) { p.onb = 0; p.x = 70; } else { p.onb = 1; p.x = clamp(p.x - W.boat.x, -DECK + 4, DECK - 4); } p.y = GND;
+  if (lose && p.x < 700 && Math.abs(p.x - W.boat.x) > 500) pier = 1; p.st = 'walk'; if (pier) { p.onb = 0; p.x = 70; } else { p.onb = 1; p.x = clamp(p.x - W.boat.x, -DECK + 4, DECK - 4); } p.y = GND;
   let b = p.bg || []; if (lose) { b = b.slice(0, b.length >> 1); ev('msg', p.i, 'faint'); } for (const s of b) if (!gain(s, p.i, 'spear')) break; p.bg = []; p.bag = 0;
 }
 
@@ -107,11 +112,19 @@ function walkMove(p, dt) { const ix = Math.abs(p.in.x) > .25 ? Math.sign(p.in.x)
   if (p.pl === 'r') p.x = clamp(p.x, 12, 404);
   else if (p.onb) { if (p.x < -DECK && ix < 0 && docked()) { p.onb = 0; p.x = 88; } p.x = clamp(p.x, -DECK, DECK); }
   else { if (p.x > 90 && ix > 0 && docked()) { p.onb = 1; p.x = -DECK + 1; } else p.x = clamp(p.x, -1165, 92); } }
-function diveMove(p, dt) { const sp = 78 + S.gear.dive * 9; p.vx = lerp(p.vx || 0, p.in.x * sp, dt * 4); p.vy = lerp(p.vy || 0, p.in.y * sp, dt * 4); if (Math.abs(p.in.x) > .25) p.dir = Math.sign(p.in.x); p.x = clamp(p.x + p.vx * dt, 50, ZONES[S.gear.hull].x1 + 60); p.y = clamp(p.y + p.vy * dt, 4, Math.min(bed(p.x) - 8, GEAR.dive.md[S.gear.dive])); }
+function diveMove(p, dt) { const sp = (78 + S.gear.dive * 9) * (p.am > .15 ? .3 : 1); p.vx = lerp(p.vx || 0, p.in.x * sp, dt * 4); p.vy = lerp(p.vy || 0, p.in.y * sp, dt * 4); if (Math.abs(p.in.x) > .25) p.dir = Math.sign(p.in.x); p.x = clamp(p.x + p.vx * dt, 50, ZONES[S.gear.hull].x1 + 60); p.y = clamp(p.y + p.vy * dt, 4, Math.min(bed(p.x) - 8, GEAR.dive.md[S.gear.dive])); }
+// Các bước lặn: don (mặc đồ) → suit (đứng chờ) → jump (nhảy) → dive → climb (leo thang) → doff (cởi đồ). Số giây mỗi bước:
+const DIVT = { don: 1.5, jump: .6, climb: .7, doff: .9 };
+// Giữ để ngắm, thả để bắn. Không đẩy cần thì súng tự hướng vào con cá gần nhất phía trước. Giữ đủ lâu thì xiên xa và mạnh hơn.
+function aimStep(p, C, dt) {
+  const I = p.in; if (!(C.a && C.a[1] === 'shoot')) { p.am = 0; return; } if (!I.a && !I.pa) { if (p.am > 0) act(p, ['', 'fire']); return; }
+  p.am = Math.min(1, (p.am || 0) + dt * 1.4); if (Math.hypot(I.x, I.y) > .3) { p.aa = Math.atan2(I.y, I.x); return; }
+  let b = null, m = 150; for (const f of W.fish) { const dx = f.x - p.x, d = Math.hypot(dx, f.y - p.y); if (!f.hk && d < m && dx * p.dir > -6) { m = d; b = f; } } p.aa = b ? Math.atan2(b.y - p.y, b.x - p.x) : p.dir > 0 ? 0 : Math.PI;
+}
 function stepP(p, dt) {
   const I = p.in, B = W.boat, mate = W.P[1 - p.i], C = ctx(p), pd = I.y > .6 && !(p.ly > .6); p.ly = I.y; p.as = 0; if (p.cdT > 0) p.cdT -= dt; if (p.sn > 0) { p.sn = Math.max(0, p.sn - dt); p.mv = 0; return; }
   if (p.rdy && (I.x || p.pl === 'r')) p.rdy = 0;
-  if (I.pa && !['cast', 'reel', 'x'].includes(C.a && C.a[1]) && !(p.st === 'cook')) act(p, C.a); else if (I.pa && C.a && C.a[1] === 'cast') act(p, C.a);
+  if (I.pa && !['cast', 'reel', 'x', 'shoot'].includes(C.a && C.a[1]) && !(p.st === 'cook')) act(p, C.a); else if (I.pa && C.a && C.a[1] === 'cast') act(p, C.a);
   else if (I.pb) act(p, C.b); else if (pd && C.d) act(p, C.d);
   if (p.st === 'walk') { walkMove(p, dt); if (I.a && C.a && C.a[1] === 'assist') { p.as = 1; p.dir = Math.sign(mate.x - p.x) || p.dir; } else if (I.a && C.a) holdTask(p, C.a[1], dt); }
   else if (p.st === 'cook') { const t = W.R.c.find(c => c.c === 0 && c.st === 1 && c.d !== 'tra'); if (!I.a || !t || !W.R.on || W.R.fire || W.R.pass.length >= 4) { p.st = 'walk'; p.ck = 0; } else { p.ck += dt / GEAR.kit.v[S.gear.kit] * (1 + .1 * skN(S, 'bep')); if (p.ck >= 1) { p.ck = 0; t.c = 1; W.R.pass.push(t.d); ev('sfx', p.i, 'ding'); } } }
@@ -120,7 +133,11 @@ function stepP(p, dt) {
   else if (p.st === 'line') lineStep(p, dt);
   else if (p.st === 'fight') fightStep(p, mate, dt);
   else if (p.st === 'net') { const m = Math.min(50 + S.gear.net * 80, bed(B.x) - 18); B.nd = clamp(B.nd + I.y * 55 * dt, 14, m); p.x = WINCH * B.dir; p.dir = -B.dir; if (!B.net) p.st = 'walk'; }
-  else if (p.st === 'dive') { diveMove(p, dt); p.cdS -= dt; p.hit = (p.hit || 0) - dt;
+  else if (p.st === 'suit') { walkMove(p, dt); if (!p.onb && p.x < 46) p.x = 46; }
+  else if (p.st === 'jump' && !p.ck && (p.onb ? p.x * p.dir < DECK : p.x < 90)) { p.mv = 1; p.x += p.dir * 125 * dt; } // chạy ra mép
+  else if (DIVT[p.st]) { p.mv = 0; if (p.st === 'jump') p.x += p.dir * 30 * dt / DIVT.jump; if ((p.ck += dt / DIVT[p.st]) >= 1) { const s = p.st; p.ck = 0; if (s === 'jump') act(p, ['', 'plunge']); else { p.st = { don: 'suit', climb: 'doff', doff: 'walk' }[s]; if (s === 'don') ev('msg', p.i, 'suit'); } } }
+  else if (p.st === 'dive') { diveMove(p, dt); p.cdS -= dt; aimStep(p, C, dt);
+    if (p.oxy < oxyMax() * .25) { if (!p.lo) { p.lo = 1; ev('msg', p.i, 'lowo'); ev('sfx', p.i, 'bite'); } } else if (p.oxy > oxyMax() * .5) p.lo = 0; p.hit = (p.hit || 0) - dt;
     if (p.y < 8) p.oxy = Math.min(oxyMax(), p.oxy + dt * 18); else p.oxy -= dt;
     for (let i = W.loot.length; i--;) { const l = W.loot[i]; if (Math.abs(l.x - p.x) < 14 && Math.abs(l.y - p.y) < 16) { W.loot.splice(i, 1); add(S.items, l.k); ev('item', p.i, l.k); } }
     if (p.oxy <= 0) surface(p, 0, 1); }
@@ -137,17 +154,36 @@ function lineStep(p, dt) {
   if (!f) { p.tf = 0; const rg = 50 + bt * 14; for (const q of W.fish) { if (q.tg >= 0 || q.scare > 0 || Math.abs(q.x - ax) > rg || Math.abs(q.y - hy) > rg * .7) continue; const rare = 1 / FISH[q.s].w; if (Math.random() < dt * WX[S.wx].bite * (S.gear.pet ? 1.2 : 1) * (bufOn('bite') ? 1.5 : 1) * (dayEv(S.day) === 'mua' ? 1.4 : 1) * (seaIs('guong') ? 1.25 : 1) * (W.E && W.E.k === 'dan' && Math.abs(W.E.x - ax) < 130 ? 2.5 : 1) * (.37 + Math.min(1.6, rare * bt * .45))) { q.tg = p.i; p.tf = q.i; break; } } }
   else { const mw = FISH[f.s].a.L / 2, d = Math.hypot(f.x + f.d * mw - ax, f.y - hy); if (d < 7) { p.bt = 1.25; f.x = ax - f.d * mw; f.y = hy; ev('bite', p.i); } }
 }
+/* Kéo cá: cột dọc có ô xanh, giữ nút thì ô lên, thả thì rơi. Ô trùm lên cá thì thanh đầy dần, đầy là bắt được.
+   by: đáy ô xanh, fy: chỗ con cá (0 đáy, 1 đỉnh), cp: thanh bắt cá */
+const STY = { luon: 'lượn đều', phong: 'hay phóng', chim: 'hay lặn đáy', noi: 'hay ngoi lên', quay: 'khó đoán' };
+const styOf = F => F.r === 3 ? 'quay' : F.sp >= 44 ? 'phong' : F.sp <= 18 ? 'chim' : F.sch ? 'noi' : 'luon';
+const fightR = p => clamp(FISH[p.fs].str / GEAR.rod.pw[S.gear.rod], .28, 3.2);
+const fightBar = p => { const m = W.P[1 - p.i]; return clamp((.245 + .012 * S.gear.rod) * (1 + .05 * skN(S, 'cau')) * (m.on && m.as === 1 ? 1.15 : 1) / Math.pow(fightR(p), .12), .2, .5); };
+function fightInit(p) { Object.assign(p, { ln0: p.ln, ft: 0, cp: .3, by: .08, bv: 0, fy: .2, fv: 0, fgt: .3, fgT: .7, sg: 0, sgt: 1.4 + Math.random(), sav: S.gear.rod >= 4 ? 1 : 0, pf: 1, ten: .3 }); }
+function fightCalc(p, dt) { // trả về 1 bắt được, -1 sổng, 0 chưa xong
+  const F = FISH[p.fs], m = W.P[1 - p.i], as = m.on && m.as === 1, r = fightR(p), d = clamp(.16 + .15 * r + .1 * F.r, .2, .8), bl = fightBar(p), sy = styOf(F), rn = Math.random; p.ft += dt;
+  p.sgt -= dt; if (p.sgt <= 0) { p.sg = p.sg ? 0 : 1; p.sgt = p.sg ? .5 + d * .6 : (1.6 + Math.random() * 1.8) * (S.gear.rod >= 6 ? 2.2 : 1); if (p.sg) { p.fgT = 0; ev('sfx', p.i, 'surge'); } }
+  // mỗi kiểu cá chọn chỗ bơi tới khác nhau
+  if (sy === 'luon' && !p.sg) p.fgt = .5 + (.22 + .2 * d) * Math.sin(p.ft * lerp(.9, 1.6, d) - .9) + .08 * Math.sin(p.ft * 3.1);
+  else if ((p.fgT -= dt) <= 0) { p.fgT = lerp(1.6, .8, d) * (.6 + rn() * .8) * (sy === 'phong' ? 1.35 : 1); const hop = (rn() < (p.fy < .35 ? .95 : p.fy > .7 ? .12 : .5) ? 1 : -1) * (.3 + .7 * rn()) * lerp(.35, .9, d);
+    p.fgt = clamp(sy === 'chim' ? (p.fgt < .4 && rn() < .55 ? .5 + rn() * .35 : .12 + rn() * .45) : sy === 'noi' ? (p.fgt > .6 && rn() < .4 ? .2 + rn() * .3 : .48 + rn() * .44) : p.fy + hop * (sy === 'phong' ? 1.3 : 1), sy === 'phong' ? .22 : .06, .97); }
+  const vm = lerp(.26, .68, d) * (p.sg ? 1.45 : 1) * (sy === 'phong' ? 1.25 : 1); p.fv += (clamp((p.fgt - p.fy) * 4, -vm, vm) - p.fv) * Math.min(1, dt * 6); p.fy = clamp(p.fy + p.fv * dt, .02, .98);
+  const on = () => p.fy > p.by - .02 && p.fy < p.by + bl + .02;
+  p.bv = clamp(p.bv + (p.in.a ? 1.75 : -1.75) * (on() ? .65 : 1) * dt, -1.2, 1.2); p.by += p.bv * dt; if (p.by < 0) { p.by = 0; p.bv = p.bv < -.25 ? -p.bv * .4 : 0; } if (p.by > 1 - bl) { p.by = 1 - bl; p.bv = 0; }
+  if (on()) p.cp += dt * .28 * (as ? 1.5 : 1) / Math.pow(r, .5) * clamp(Math.sqrt(130 / p.ln0), .7, 1.4); else if (p.ft > 1.2) { p.cp -= dt * .125 * (as ? .6 : 1); p.pf = 0; }
+  p.ten = p.cp < .16 ? .9 : .3; if (p.cp >= 1) return 1;
+  if (p.cp <= 0) { if (p.sav) { p.sav = 0; p.cp = .3; ev('msg', p.i, 'saved'); } else return -1; } return 0;
+}
 function fightStep(p, mate, dt) {
-  const F = FISH[p.fs], pw = GEAR.rod.pw[S.gear.rod], r = clamp(F.str / pw, .28, 3.2), as = mate.on && mate.as === 1 ? 1 : 0;
-  p.sgt -= dt; if (p.sgt <= 0) { p.sg = p.sg ? 0 : 1; p.sgt = p.sg ? .7 + Math.random() * .8 : (1.3 + Math.random() * 1.6) * (S.gear.rod >= 6 ? 2.2 : 1); if (p.sg) ev('sfx', p.i, 'surge'); }
-  if (p.in.a) { p.ln -= (52 / Math.pow(r, .75)) * (as ? 1.65 : 1) * (p.sg ? .35 : 1) * dt; p.ten += dt * .27 * (1 - .07 * skN(S, 'cau')) * Math.pow(r, .9) * (p.sg ? 2.5 : 1) * (as ? .6 : 1); }
-  else { p.ten -= dt * .6; p.ln += (p.sg ? 26 * r : 4) * dt; }
-  p.ten = Math.max(0, p.ten); const wob = Math.sin(W.t * 7) * (p.sg ? 9 : 3);
+  // Khách online tự tính cột kéo cá trên máy mình cho khỏi trễ, chủ phòng chỉ nhận kết quả
+  const as = mate.on && mate.as === 1, far = mode === 'host' && p.i === 1, q = far && Net.gf && Net.gf[0] === p.tf ? Net.gf : null; let res = 0;
+  if (q) { [, p.cp, p.by, p.fy, res, p.pf] = q; p.ten = p.cp < .16 ? .9 : .3; } else if (far && p.ft < 2) p.ft += dt; else res = fightCalc(p, dt);
+  const L = p.cp > .3 ? lerp(p.ln0, 36, (p.cp - .3) / .7) : p.ln0 * (1 + (.3 - p.cp) * .4); p.ln += (L - p.ln) * Math.min(1, dt * 5); const wob = Math.sin(W.t * 7) * (p.sg ? 9 : 3);
   p.hx = Math.cos(p.an) * p.ln + wob; p.hy = Math.max(3, Math.sin(p.an) * p.ln - 34); const mb = bed(absX(p) + p.hx) - 6; if (p.hy > mb) p.hy = mb;
   const f = W.fish.find(f => f.i === p.tf); if (f) { f.x = absX(p) + p.hx; f.y = p.hy; f.d = p.hx > 0 ? 1 : -1; }
-  if (p.ten >= 1) { if (p.sav) { p.sav = 0; p.ten = .35; ev('msg', p.i, 'saved'); } else { ev('snap', p.i); return endLine(p); } }
-  if (p.ln > GEAR.rod.v[S.gear.rod] * 1.35 + 130) { ev('msg', p.i, 'away'); return endLine(p); }
-  if (p.ln < 40) { const s = p.fs; W.fish = W.fish.filter(q => q !== f); endLine(p); p.fs = -1; if (gain(s, p.i, 'caught') && as) add(S.stats, 'coop'); if (S.gear.rod >= 2 && Math.random() < .2) gain(s, p.i, 'caught'); }
+  if (res < 0) { ev('snap', p.i); return endLine(p); }
+  if (res > 0) { const s = p.fs, pf = p.pf; W.fish = W.fish.filter(q => q !== f); endLine(p); if (gain(s, p.i, 'caught')) { if (as) add(S.stats, 'coop'); if (pf) { addXp(6); ev('msg', p.i, 'perf'); } } if (S.gear.rod >= 2 && Math.random() < .2) gain(s, p.i, 'caught'); }
 }
 /* ---------- Đàn cá ---------- */
 function stepFish(dt) {
@@ -166,7 +202,7 @@ function stepFish(dt) {
     f.x += vx * dt; f.y = clamp(f.y + vy * dt, 6, Math.max(8, bed(f.x) - 7)); if (f.x < 150) f.d = 1;
     if (B.net && Math.abs(B.v) > 10 && B.nc.length < GEAR.net.v[S.gear.net] && !(f.tg >= 0) && F.sz <= S.gear.net + 1) { const nx = B.x - B.dir * 104; if (Math.abs(f.x - nx) < 16 && Math.abs(f.y - B.nd) < 17 + S.gear.net * 7) { W.fish.splice(i, 1); B.nc.push(f.s); ev('sfx', -1, 'blip'); } } }
   for (let i = W.sp.length; i--;) { const s = W.sp[i]; s.t -= dt; s.x += s.vx * dt; s.y += s.vy * dt; let dead = s.t <= 0; const j = W.fish.findIndex(f => { const a = FISH[f.s].a; return !f.hk && Math.abs(f.x - s.x) < a.L / 2 + 4 && Math.abs(f.y - s.y) < a.H / 2 + 5; });
-    if (j >= 0) { const f = W.fish[j], p = W.P[s.o]; dead = 1; f.hp -= GEAR.spear.v[S.gear.spear]; f.scare = 2; ev('hit', s.o, Math.round(f.x), Math.round(f.y)); if (f.hp <= 0) { W.fish.splice(j, 1); if (holdN() + p.bg.length >= capN()) ev('full', s.o); else { p.bg.push(f.s); p.bag = p.bg.length; } } } if (dead) W.sp.splice(i, 1); }
+    if (j >= 0) { const f = W.fish[j], p = W.P[s.o]; dead = 1; f.hp -= GEAR.spear.v[S.gear.spear] + (s.pw || 0); f.scare = 2; ev('hit', s.o, Math.round(f.x), Math.round(f.y)); if (f.hp <= 0) { W.fish.splice(j, 1); if (holdN() + p.bg.length >= capN()) ev('full', s.o); else { p.bg.push(f.s); p.bag = p.bg.length; } } } if (dead) W.sp.splice(i, 1); }
 }
 function stepBoat(dt) {
   const B = W.boat, helm = W.P.some(p => p.on && p.st === 'helm' && Math.abs(p.in.x) > .25); if (B.bst > 0) B.bst -= dt; if (B.auto && !helm) B.v += (B.auto * speedMax(B.auto) * .7 - B.v) * dt; else if (!helm) B.v *= Math.pow(.14, dt); if (W.E && W.E.k === 'kra') B.v = 0; if (S.fuel > 0 && (helm || B.auto)) S.fuel = Math.max(0, S.fuel - Math.abs(B.v) * dt * .013 * (1 - .08 * skN(S, 'lai'))); if (docked()) S.fuel = Math.min(fuelMax(), S.fuel + dt * 60); B.x += B.v * dt;

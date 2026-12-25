@@ -1,10 +1,13 @@
 // Lớp trang trí: nước chuyển màu mịn, gợn sáng, đàn cá xa, dân làng, hạt theo vùng, tranh minh hoạ cốt truyện.
 // Hình lớn đều được vẽ sẵn một lần rồi dán lại, để điện thoại tầm trung vẫn chạy mượt.
-const GQ = { set: 'auto', low: false, a: 16, n: 0 }; try { GQ.set = localStorage.getItem('dbc-gfx') || 'auto'; } catch {}
-function setGfx(v) { GQ.set = v; GQ.low = v === 'low'; GQ.a = 16; GQ.n = 0; try { localStorage.setItem('dbc-gfx', v); } catch {} resize(); }
-GQ.low = GQ.set === 'low';
-// Chế độ tự động: khung hình chậm kéo dài khoảng 3 giây thì bỏ bớt hiệu ứng
-function gfxWatch(ms) { if (GQ.set !== 'auto' || GQ.low || ms > 400 || document.hidden) return; GQ.a += (ms - GQ.a) * .04; GQ.n = GQ.a > 27 ? GQ.n + ms : 0; if (GQ.n > 3000) { GQ.low = true; resize(); } }
+// Ba mức: 0 đẹp, 1 vừa, 2 nhẹ. Tự động thì hạ dần tới khi đạt 60 khung hình/giây, rồi nhớ mức đó cho lần sau.
+const GQ = { set: 'auto', lv: 0, low: false, a: 16, n: 0, w: 0 }; try { GQ.set = localStorage.getItem('dbc-gfx') || 'auto'; } catch {}
+const gLv = v => { GQ.lv = v; GQ.low = v > 1; GQ.a = 16; GQ.n = GQ.w = 0; };
+const weak = () => touch0() && ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4);
+function gStart() { let v = 0; if (GQ.set === 'low') v = 2; else if (GQ.set === 'auto') { try { v = +localStorage.getItem('dbc-glv') || 0; } catch {} v = clamp(v, weak() ? 1 : 0, 2); } gLv(v); }
+function setGfx(v) { GQ.set = v; try { localStorage.setItem('dbc-gfx', v); localStorage.removeItem('dbc-glv'); } catch {} gStart(); resize(); }
+gStart(); resize();
+function gfxWatch(ms) { if (GQ.set !== 'auto' || GQ.lv > 1 || ms > 150 || document.hidden || (GQ.w += ms) < 2500) return; GQ.a += (ms - GQ.a) * .04; GQ.n = GQ.a > 18.8 ? GQ.n + ms : 0; if (GQ.n > 1600) { gLv(GQ.lv + 1); try { localStorage.setItem('dbc-glv', GQ.lv); } catch {} resize(); } }
 const B4X = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 /* ---------- Nước ---------- */
 const wsC = new Map();
@@ -13,13 +16,14 @@ function waterStrip(cx) {
   c = mk(8, 860); const q = c.getContext('2d'); for (let y = 0; y < 860; y += 4) { const a = waterCol(cx, y), b = waterCol(cx, y + 10); R(q, a, 0, y, 8, 4); for (let j = 0; j < 4; j++) for (let x = 0; x < 8; x++) if (B4X[(j & 3) * 4 + (x & 3)] < 7) R(q, b, x, y + j, 1, 1); }
   if (wsC.size > 14) wsC.delete(wsC.keys().next().value); wsC.set(k, c); return c;
 }
-function gWater(cx, sf, vw, vh) { const u0 = Math.max(0, sf); if (u0 >= vh) return; const p = g.createPattern(waterStrip(cx), 'repeat-x'); g.save(); g.translate(0, sf); g.fillStyle = p; g.fillRect(0, u0 - sf, vw, Math.min(860, vh - sf) - (u0 - sf)); g.restore(); if (vh - sf > 860) R(g, waterCol(cx, 860), 0, sf + 860, vw, vh); }
+function gWater(cx, sf, vw, vh) { const u0 = Math.max(0, sf); if (u0 >= vh) return; const ws = waterStrip(cx), p = ws.pat || (ws.pat = g.createPattern(ws, 'repeat-x')); g.save(); g.translate(0, sf); g.fillStyle = p; g.fillRect(0, u0 - sf, vw, Math.min(860, vh - sf) - (u0 - sf)); g.restore(); if (vh - sf > 860) R(g, waterCol(cx, 860), 0, sf + 860, vw, vh); }
 const CAUS = [0, 1].map(k => { const c = mk(128, 30), q = c.getContext('2d'), T = Math.PI * 2 / 128; for (let y = 0; y < 30; y++) for (let x = 0; x < 128; x++) { const v = Math.sin((x * 3 + y * 5) * T * (k + 1) + Math.sin(x * T * 4 + k) * 1.6) + Math.sin((x * 5 - y * 7) * T + Math.sin((x * 2 + y * 6) * T) * 1.8); if (Math.abs(v) < .2 * (1 - y / 34)) { q.globalAlpha = (1 - y / 30) * .8; R(q, '#eaffff', x, y, 1, 1); } } return c; });
+const fsh = memo(12, (c, d) => { const o = mk(14, 7), q = o.getContext('2d'), x = 7, y = 3; for (const [a, b, w, h] of [[-3, -1, 6, 3], [-2, -2, 4, 5], [d > 0 ? 3 : -4, 0, 1, 1], [-d * 4, 0, 1, 1], [-d * 5, -2, 1, 5], [-d * 6, -3, 1, 2], [-d * 6, 2, 1, 2]]) R(q, c, x + a, y + b, w, h); return o; });
 function gUnder(X, Y, vw, vh, sf, tm, cx, n) {
   if (GQ.low || sf > vh) return; const z = zoneAt(cx);
-  if (sf > -30) for (let k = 0; k < 2; k++) { g.globalAlpha = n ? .1 : .28; let x = -(((X + tm * (k ? 9 : -6)) % 128 + 128) % 128) | 0; for (; x < vw; x += 128) g.drawImage(CAUS[k], x, sf + 3 + k * 5); }
+  if (sf > -30) for (let k = GQ.lv; k < 2; k++) { g.globalAlpha = n ? .1 : .28; let x = -(((X + tm * (k ? 9 : -6)) % 128 + 128) % 128) | 0; for (; x < vw; x += 128) g.drawImage(CAUS[k], x, sf + 3 + k * 5); }
   // đàn cá nhỏ phía xa
-  g.globalAlpha = .34; const dk = mix(waterCol(cx, 210), '#071430', .3); for (let s = 0; s < 4; s++) { const d = s % 2 ? 1 : -1, w = vw + 160, x0 = ((hash(s, 61) * w + tm * (9 + s * 3) * d - X * (.35 + s * .06)) % w + w) % w - 80, y0 = 46 + s * 74 + Math.sin(tm * .4 + s) * 9 - Y * .82 - (Y < 0 ? Y * .18 : 0); if (y0 < sf + 16 || y0 > vh) continue; for (let i = 0; i < 8; i++) { const x = x0 + (hash(i, s) - .5) * 84 | 0, y = y0 + (hash(s, i + 4) - .5) * 30 + Math.sin(tm * 2 + i) * 2 | 0; R(g, dk, x - 3, y - 1, 6, 3); R(g, dk, x - 2, y - 2, 4, 5); R(g, dk, x + (d > 0 ? 3 : -4), y, 1, 1); R(g, dk, x - d * 4 - (d > 0 ? 0 : -0), y, 1, 1); R(g, dk, x - d * 5, y - 2, 1, 5); R(g, dk, x - d * 6, y - 3, 1, 2); R(g, dk, x - d * 6, y + 2, 1, 2); } }
+  g.globalAlpha = .34; const dk = mix(waterCol(cx, 210), '#071430', .3); for (let s = 0; s < 4; s++) { const d = s % 2 ? 1 : -1, w = vw + 160, x0 = ((hash(s, 61) * w + tm * (9 + s * 3) * d - X * (.35 + s * .06)) % w + w) % w - 80, y0 = 46 + s * 74 + Math.sin(tm * .4 + s) * 9 - Y * .82 - (Y < 0 ? Y * .18 : 0); if (y0 < sf + 16 || y0 > vh) continue; for (let i = 0; i < 8; i++) { const x = x0 + (hash(i, s) - .5) * 84 | 0, y = y0 + (hash(s, i + 4) - .5) * 30 + Math.sin(tm * 2 + i) * 2 | 0; g.drawImage(fsh(dk, d), x - 7, y - 3); } }
   // hạt lơ lửng và cột bong bóng
   const c = ['#eaffff', '#ffffff', '#d8f0ff', '#8ac8ff', '#ffb07a', '#ffffff', '#a8ffd8', '#ffe8a0'][z]; for (let i = 0; i < 26; i++) { const pf = .5 + hash(i, 71) * .6, w = vw + 20, h = vh + 20, x = ((hash(i, 72) * w - X * pf + Math.sin(tm * .5 + i) * 7) % w + w) % w - 10, y = ((hash(i, 73) * h - Y * pf - tm * 4) % h + h) % h - 10; if (y < sf + 8) continue; g.globalAlpha = .16 + .3 * Math.abs(Math.sin(tm * .8 + i * 2)); R(g, c, x, y, pf > .8 ? 2 : 1, pf > .8 ? 2 : 1); }
   g.globalAlpha = .5; for (let i = Math.floor(X / 420); i <= (X + vw) / 420; i++) { const wx = i * 420 + 90 + hash(i, 77) * 260; if (wx < 200) continue; const b = bed(wx); for (let j = 0; j < 7; j++) { const t = (tm * .16 + j / 7 + hash(i, 3)) % 1, y = b - t * Math.min(b - 8, 190) - Y; if (y > sf + 4 && y < vh) R(g, '#dff8ff', wx - X + Math.sin(t * 16 + i) * 5, y, 1 + t * 2, 1 + t * 2); } }
@@ -40,7 +44,7 @@ function gVill(X, gy, vw, tm, n) {
   for (const bx of [-440, -560]) { const x = bx + 26 - X; if (x < -40 || x > vw + 40) continue; for (let i = 0; i < 9; i++) { const t = (tm * .13 + i / 9) % 1; g.globalAlpha = (1 - t) * .4; const r = 3 + t * 8; R(g, '#e8e4e0', x + Math.sin(t * 5 + bx) * 7 + t * 16 - r / 2, gy - 92 - t * 52, r, r); } g.globalAlpha = 1; }
 }
 const shade = (x, y) => { g.globalAlpha = .28; R(g, '#0a1024', x - 8, y - 1, 17, 2); R(g, '#0a1024', x - 5, y + 1, 11, 1); g.globalAlpha = 1; };
-let vgC = null; function vignette() { if (GQ.low) return; if (!vgC || vgC.width !== lo.width || vgC.height !== lo.height) { const w = lo.width, h = lo.height; vgC = mk(w, h); const q = vgC.getContext('2d'), im = q.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = Math.hypot((x / w - .5) * 1.7, (y / h - .5) * 1.75), v = clamp((d - .72) * 1.5, 0, .5), e = Math.floor(v * 12 + B4X[(y & 3) * 4 + (x & 3)] / 16) / 12, i = (y * w + x) * 4; im.data[i] = 10; im.data[i + 1] = 12; im.data[i + 2] = 44; im.data[i + 3] = e * 125; } q.putImageData(im, 0, 0); } g.drawImage(vgC, 0, 0); }
+let vgC = null; function vignette() { if (GQ.lv) return; if (!vgC || vgC.width !== lo.width || vgC.height !== lo.height) { const w = lo.width, h = lo.height; vgC = mk(w, h); const q = vgC.getContext('2d'), im = q.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = Math.hypot((x / w - .5) * 1.7, (y / h - .5) * 1.75), v = clamp((d - .72) * 1.5, 0, .5), e = Math.floor(v * 12 + B4X[(y & 3) * 4 + (x & 3)] / 16) / 12, i = (y * w + x) * 4; im.data[i] = 10; im.data[i + 1] = 12; im.data[i + 2] = 44; im.data[i + 3] = e * 125; } q.putImageData(im, 0, 0); } g.drawImage(vgC, 0, 0); }
 /* ---------- Trùm vẽ chi tiết ---------- */
 function crabBig(f) {
   const c = mk(190, 120), q = c.getContext('2d'), X = 95, Y = 66, k = Math.sin(f * Math.PI / 2), S3 = ['#5a1414', '#a82a1a', '#d8481f', '#ff7a34'];

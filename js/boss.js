@@ -20,6 +20,7 @@ function dragonHead(open) {
   pline(q, 66, 28, 74, 46, G, -5); pline(q, 60, 34, 58, 60, G, -4); for (let i = 0; i < 9; i++) pline(q, 38 + i, 40 + j, 34 + i, 48 + j + (i % 3) * 2, '#ffe8a0'); return outline(c, '#0a1a30');
 }
 const W_ = () => lo.width;
+const dragS = memo(64, (f, d) => { const c = mk(220, 170); dragonBody(c.getContext('2d'), d > 0 ? 215 : 5, 90, d, f / 32 * 6.2832 / 1.7, 1, 148); return c; });
 function bossDraw(E, x, sf, tm, vx, vy) {
   const d = W.boat.x < E.x ? -1 : 1, q = BOSS[E.b], wk = E.wk > 0, f = (tm * (wk ? 1.5 : 4) | 0) & 3, hot = E.cd < .5 && !wk, bob = Math.sin(tm * (wk ? 1 : 2)) * 4 + (wk ? 9 : 0) - (hot ? 7 : 0); let top = sf - 60;
   if (E.b === 'map') { const s = bsS('map', f, d, f => fishFrame(SHARK, f * Math.PI / 2)); g.save(); g.translate(x | 0, sf - 8 + bob | 0); g.rotate((hot ? -.35 : -.12) * d); g.drawImage(s, -s.width / 2 | 0, -s.height / 2 | 0); g.restore(); for (let i = 0; i < 26; i++) R(g, i % 2 ? '#ffffff' : '#c8f0ff', x - 62 + i * 5, sf + 2 + Math.sin(tm * 6 + i) * 3, 4, 3); }
@@ -27,7 +28,7 @@ function bossDraw(E, x, sf, tm, vx, vy) {
   if (E.b === 'sua') { const s = bsS('sua', f, d, jelly); g.globalAlpha = .93; g.drawImage(s, x - s.width / 2 | 0, sf - 84 + bob | 0); g.globalAlpha = 1; LI.push([x, sf - 40, 120, '#9af0ff']); top -= 32; }
   if (E.b === 'tau') { const G = { hull: 6, net: 0, lamp: 0, sonar: 0, eng: 0, flag: 'p' }, by = Math.round(sf + 2 + bob), ox = d > 0 ? BX + 1 : BW - BX; g.globalAlpha = .82; g.drawImage(boat(G, 0, d), x - ox | 0, by - BY - 1); [[-24, 0], [10, 1], [34, 2]].forEach(([o, i]) => g.drawImage(human(i === 1 ? NPC.hai.L : { ...custLook(i + 4), skin: '#8ad8c0', shirt: '#4a7a74', sh2: '#2c4a48', hair: '#c8f0e0' }, 'gh' + i, hot ? 'fish' : 'idle', (tm * 2 + i | 0) & 1, d), x + o * d - 13 | 0, by - 45 - Math.abs(Math.sin(tm * 2 + i)) * 4 | 0)); g.drawImage(boat(G, 1, d), x - ox | 0, by - BY - 1); g.globalAlpha = 1; for (let i = 0; i < 8; i++) { const a = tm * .8 + i * .8; R(g, '#b0ffe0', x + Math.cos(a) * 74, sf - 34 + Math.sin(a * 1.6) * 28, 3, 3); LI.push([x + Math.cos(a) * 74, sf - 34 + Math.sin(a * 1.6) * 28, 20, '#8affd0']); } LI.push([x, sf - 30, 120, '#7affc8']); top -= 40; }
   if (E.b === 'rong') { // thân uốn lượn trên mặt nước
-    dragonBody(g, x, sf - 34 + bob * .5, d, tm, 1, sf + 24);
+    { const c = dragS((tm * 1.7 / 6.2832 * 32 | 0) % 32, d); g.drawImage(c, x - (d > 0 ? 215 : 5) | 0, sf - 124 + bob * .5 | 0); }
     const s = bsS('rong', hot ? 1 : 0, d, f => dragonHead(f)); g.drawImage(s, x - s.width / 2 | 0, sf - 78 + bob | 0); LI.push([x, sf - 44, 130, '#8affea'], [x + d * 26, sf - 40, 40, '#ffd24a']); for (let i = 0; i < 20; i++) R(g, i % 2 ? '#ffffff' : '#8ff0e0', x - d * i * 9, sf + Math.sin(tm * 5 + i) * 3, 6, 3); top -= 44; }
   if (wk) for (let i = 0; i < 4; i++) { const a = tm * 4 + i * 1.57; R(g, '#ffe04a', x + Math.cos(a) * 24, top + 14 + Math.sin(a) * 6, 4, 4); }
   const low = touch && !portrait && top - 20 < lo.height * .42; if (low) top = sf + 44; const lx = clamp(x, 44, W_() - 44);

@@ -86,11 +86,11 @@ const ITEMS = {
 };
 // c: giá từng cấp (cấp 0 là đồ khởi đầu hoặc chưa có), l: tên từng cấp, t: mô tả
 const GEAR = {
-  rod:   { g: 'shop', n: 'Cần câu',   l: ['Cần tre', 'Cần gỗ lim', 'Cần carbon', 'Cần titan', 'Cần Thần Biển', 'Cần Long Vương', 'Cần Sao Băng'], c: [0, 90, 550, 2400, 9000, 48000, 120000], v: [130, 210, 340, 560, 800, 900, 900], pw: [1.2, 2, 3.2, 5, 7.6, 11.5, 15], t: v => `Dây dài ${v} m, kéo khoẻ hơn.`,
-    fx: ['', 'Hiện tên và độ hiếm của cá trước khi giật', 'Mồi đôi: 20% câu được 2 con', 'Tự giật cần khi cá cắn', 'Cứu dây: mỗi con cá được 1 lần không đứt dây', 'Gọi cá hiếm tới nhiều hơn', 'Cá vùng ít đi một nửa'] },
+  rod:   { g: 'shop', n: 'Cần câu',   l: ['Cần tre', 'Cần gỗ lim', 'Cần carbon', 'Cần titan', 'Cần Thần Biển', 'Cần Long Vương', 'Cần Sao Băng'], c: [0, 90, 550, 2400, 9000, 48000, 120000], v: [130, 210, 340, 560, 800, 900, 900], pw: [1.2, 2, 3.2, 5, 7.6, 11.5, 15], t: v => `Dây dài ${v} m, ô xanh dài hơn khi kéo cá.`,
+    fx: ['', 'Hiện tên và độ hiếm của cá trước khi giật', 'Mồi đôi: 20% câu được 2 con', 'Tự giật cần khi cá cắn', 'Cứu dây: mỗi con cá được níu lại 1 lần khi sắp sổng', 'Gọi cá hiếm tới nhiều hơn', 'Cá vùng ít đi một nửa'] },
   net:   { g: 'shop', n: 'Lưới cá',   l: ['Chưa có', 'Lưới tay', 'Lưới kéo', 'Lưới thép'], c: [0, 280, 1500, 6000], v: [0, 10, 20, 36], t: v => `Mỗi mẻ tối đa ${v} con. Thả ở đuôi thuyền rồi lái để kéo.` },
   cool:  { g: 'shop', n: 'Thùng đá',  l: ['Xô nhựa', 'Thùng xốp', 'Thùng đá lớn', 'Hầm lạnh', 'Kho đông'], c: [0, 80, 450, 1900, 6500], v: [15, 30, 60, 120, 240], t: v => `Chứa được ${v} con cá.` },
-  dive:  { g: 'shop', n: 'Đồ lặn',    l: ['Chưa có', 'Bình khí nhỏ', 'Bình khí đôi', 'Đồ lặn biển sâu'], c: [0, 800, 3200, 9500], v: [0, 45, 75, 120], md: [0, 240, 430, 800], t: v => `Lặn ${v} giây mỗi lần, kèm súng xiên.` },
+  dive:  { g: 'shop', n: 'Đồ lặn',    l: ['Chưa có', 'Bình khí nhỏ', 'Bình khí đôi', 'Đồ lặn biển sâu'], c: [0, 800, 3200, 9500], v: [0, 45, 75, 120], md: [0, 240, 430, 800], t: v => `Lặn ${v} giây mỗi lần, kèm súng xiên. Đứng trên thuyền rồi bấm nút Lặn.` },
   spear: { g: 'shop', n: 'Súng xiên', l: ['Xiên gỗ', 'Xiên thép', 'Xiên khí nén'], c: [0, 1100, 4800], v: [1, 2, 4], t: v => `Sức xiên ${v}. Cá lớn cần nhiều phát.` },
   hull:  { g: 'yard', n: 'Thân thuyền', l: ['Thuyền gỗ nhỏ', 'Thuyền gỗ lớn', 'Tàu cá vỏ thép', 'Tàu viễn dương', 'Tàu chịu nhiệt', 'Tàu phá băng', 'Tàu Ma', 'Rồng Vàng'], c: [0, 300, 1600, 5500, 15000, 32000, 65000, 130000], v: [0, 1, 2, 3, 4, 5, 6, 7], t: v => `Ra được tới ${ZONES[v].n}.`,
     fx: ['', 'Vỏ dày: nước vào chậm hơn', 'Khoang phụ: chứa thêm 20 con cá', 'Tự lái: rời tay lái thuyền vẫn chạy tiếp', 'Cột thu lôi: sét không làm thủng thuyền', 'Mũi thép: húc được tàu cướp', 'Tàng hình: ít gặp cướp biển', 'Khiên rồng: vòi rồng và Kraken yếu đi một nửa'] },
@@ -152,7 +152,7 @@ const ACH = [
   { id: 'coop',   n: 'Ăn ý',              t: 'Kéo phụ thành công 20 lần', m: 20, r: 700 },
 ];
 const SKILL = {
-  cau:  { n: 'Tay câu',      d: 'Dây căng chậm hơn 7% mỗi cấp', ic: 'rod' },
+  cau:  { n: 'Tay câu',      d: 'Ô xanh dài thêm 5% mỗi cấp', ic: 'rod' },
   lai:  { n: 'Tài công',     d: 'Thuyền nhanh hơn 5%, tốn ít dầu hơn 8% mỗi cấp', ic: 'eng' },
   gio:  { n: 'Dạn sóng gió', d: 'Vá thuyền và đánh nhanh hơn 20% mỗi cấp', ic: 'pump' },
   lan:  { n: 'Thợ lặn',      d: 'Thêm 10% khí mỗi cấp', ic: 'dive' },

@@ -3,7 +3,7 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #123f4e; overscroll-behavior: none; }
 body { font: 20px/1.15 VT323, monospace; color: var(--paper); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; position: fixed; inset: 0; }
 [hidden] { display: none !important; }
-#c { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; }
+#c { position: absolute; left: 0; top: 0; image-rendering: crisp-edges; image-rendering: pixelated; touch-action: none; } #t { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 button { font: inherit; color: var(--ink); background: #e8dcc0; border: 0; min-height: 44px; padding: 6px 14px; cursor: pointer; box-shadow: 0 0 0 2px var(--ink), inset 0 -4px 0 #0003, inset 0 2px 0 #fff8; touch-action: manipulation; }
 button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 2px var(--ink), inset 0 2px 0 #0003; }
 button:focus-visible { outline: 3px solid #8ff5e0; outline-offset: 3px; }
@@ -28,7 +28,7 @@ img { image-rendering: pixelated; }
 .knob { width: 52px; height: 52px; border-radius: 50%; background: #fff6e0cc; box-shadow: inset 0 -5px 0 #0003; }
 .p1 .knob { background: #7fe0e6cc; }
 .pbs { display: flex; gap: 12px; align-items: flex-end; } .pb { width: 82px; height: 82px; border-radius: 50%; pointer-events: auto; touch-action: none; display: grid; place-items: center; text-align: center; font-size: 18px; line-height: .95; color: var(--ink); background: #ffc93ce0; box-shadow: 0 0 0 3px var(--ink), inset 0 -6px 0 #0003; padding: 6px; }
-.pb.b { background: #ff9a7ae0; width: 68px; height: 68px; font-size: 16px; } .pb.off { opacity: .35; } .pb.dn { transform: scale(.93); filter: brightness(1.15); }
+.pb.b { background: #ff9a7ae0; width: 68px; height: 68px; font-size: 16px; } .pbs { position: relative; } .pb.c { position: absolute; right: 5px; bottom: 98px; width: 72px; height: 72px; background: #7fe0e6e8; } .two .pb.c { right: 0; bottom: 146px; width: 62px; height: 62px; } .pb.off { opacity: .35; } .pb.dn { transform: scale(.93); filter: brightness(1.15); }
 @media (max-width: 760px) { .two .stick { width: 104px; height: 104px; } .two .pbs { flex-direction: column; } .two .pb { width: 66px; height: 66px; font-size: 16px; } .two .pb.b { width: 56px; height: 56px; font-size: 14px; } .two .pad { gap: 8px; } #pads { padding: 0 8px 12px; } }
 /* Màn hình đầu */
 #menu { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: clamp(16px, 4vw, 48px); gap: 16px; overflow-y: auto; }
@@ -87,3 +87,5 @@ body.rhy #toasts, body.rhy #quest { visibility: hidden; }
 .pl { font-size: 23px; } .pr { display: grid; grid-template-columns: 128px 1fr; gap: 8px; } .pr button { font-size: 23px; min-height: 54px; }
 .pin { width: 100%; min-width: 0; height: 54px; font: 38px/1 VT323, monospace; letter-spacing: 6px; text-align: center; color: var(--paper); background: var(--sea3); border: 3px solid var(--ink); padding: 0 0 0 6px; border-radius: 0; -webkit-user-select: text; user-select: text; } .pin::placeholder { color: var(--mute); opacity: .5; }
 #online.wait { white-space: nowrap; font-size: 30px; line-height: 1; background: var(--ink); padding: 6px 10px; text-shadow: none; }
+/* Lúc kéo cá: ẩn bớt ô chữ cho dễ nhìn */
+.reel #quest, .reel .hr button { opacity: 0; } .reel #toasts { opacity: .45; }

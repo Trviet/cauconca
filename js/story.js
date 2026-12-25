@@ -136,7 +136,7 @@ const HO = [], HOB = 60 / 110 / 2; '1...2...1...2.2.1.1.2...3...3...1.2.1.2.1...
 const HOL = 64 * HOB;
 Object.assign(SEA, {
   godua() { const E = W.E, B = W.boat, mx = (S.gear.hull >= 7 ? WORLD_END : ZONES[S.gear.hull].x1) - 70; const rm = d => d > 0 ? mx - B.x : B.x - 260; let d = B.dir; if (rm(d) < 950 && rm(-d) > rm(d)) d = -d; const len = Math.min(950, rm(d)); Object.assign(E, { s: 1, pt: -3.2, l: [Math.round(B.x + d * len), d], x: B.x, v: 0, t: 80, hp: Math.round(B.x) }); B.v = 0; B.auto = 0; if (B.net) haul(-1); ev('sfx', -1, 'alarm'); },
-  goho() { const E = W.E; for (const p of W.P) { if (['line', 'fight', 'cast'].includes(p.st)) endLine(p); if (p.st === 'helm' || p.st === 'net') p.st = 'walk'; } const m = W.P.reduce((a, p) => a | (p.on && p.onb && p.st === 'walk' ? 1 << p.i : 0), 0); Object.assign(E, { s: 1, pt: -2.4, hp: m, l: HO.map(() => 0), mx: 0, t: 60 }); W.boat.v = 0; W.boat.auto = 0; },
+  goho() { const E = W.E; for (const p of W.P) { if (['line', 'fight', 'cast'].includes(p.st)) endLine(p); if (['helm', 'net', 'don', 'suit', 'doff'].includes(p.st)) p.st = 'walk'; } const m = W.P.reduce((a, p) => a | (p.on && p.onb && p.st === 'walk' ? 1 << p.i : 0), 0); Object.assign(E, { s: 1, pt: -2.4, hp: m, l: HO.map(() => 0), mx: 0, t: 60 }); W.boat.v = 0; W.boat.auto = 0; },
   beat(p) { const E = W.E, t = E.pt - (p.i === 1 && mode === 'host' ? .1 : 0), bit = 1 << p.i; let best = -1, bd = .2; HO.forEach(([a, w], i) => { if (!(hoNeed(w, E.hp) & bit) || E.l[i] & bit) return; const d = Math.abs(a - t); if (d < bd) { bd = d; best = i; } }); if (best < 0) { if (t > 0) E.mx++; ev('beat', p.i, 0); } else { E.l[best] |= bit; ev('beat', p.i, bd < .09 ? 2 : 1); } },
 });
 const hoNeed = (w, m) => (w & m) || m;
