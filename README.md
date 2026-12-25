@@ -2,7 +2,7 @@
 
 Game pixel câu cá cho 2 người, chơi ngay trên trình duyệt điện thoại hoặc PC.
 
-**Chơi tại: https://trviet.github.io/cauconca/**
+**Chơi tại: https://hnamrt1226.github.io/cauconca/**
 
 ![cauconca](cover.png)
 
