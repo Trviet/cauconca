@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>cauconca</title>
+<meta name="description" content="Game pixel câu cá 2 người chơi trên điện thoại và PC: lái thuyền ra khơi, kéo lưới, lặn biển, đánh trùm, mở nhà hàng.">
+<meta property="og:title" content="cauconca: game câu cá 2 người">
+<meta property="og:description" content="Hai người, một con thuyền, cả vịnh cá. Chơi chung 1 máy hoặc 2 máy bằng mã phòng 4 số.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://trviet.github.io/cauconca/">
+<meta property="og:image" content="https://trviet.github.io/cauconca/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Handjet:wght@600;800&family=VT323&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Khung cảnh trò chơi"></canvas>
+<div id="hud" hidden>
+  <div class="hl"><div class="chips"><span id="coins" class="chip"></span><span id="hold" class="chip"></span><span id="fuel" class="chip"></span><span id="lvl" class="chip"></span></div><div id="quest"></div></div>
+  <div class="hr"><div class="chips"><span class="chip"><span id="clock"></span></span><span id="wx" class="chip"></span></div><div class="chips sub"><span id="zone"></span><span id="online" hidden></span></div><div class="chips sub"><span id="sea"></span></div><div class="chips sub"><span id="buff" hidden></span></div>
+  <div class="chips"><button id="bbag" type="button">Túi đồ</button><button id="bmap" type="button">Hải đồ</button><button id="bsys" type="button">Menu</button></div></div>
+</div>
+<div id="pads" hidden></div>
+<section id="menu"><div class="title"><h1>cauconca</h1><p>Hai người, một con thuyền, cả vịnh cá.</p></div><div id="mbody"></div></section>
+<div id="panel" hidden><div class="box" role="dialog" aria-labelledby="pt"><header><h2 id="pt"></h2><span id="pc"></span><button id="px" type="button">Đóng</button></header><nav id="tabs"></nav><div id="pbody"></div></div></div>
+<div id="toasts" aria-live="polite"></div>
+<script src="js/data.js"></script>
+<script src="js/days.js"></script>
+<script src="js/art.js"></script>
+<script src="js/sea.js"></script>
+<script src="js/story.js"></script>
+<script src="js/sim.js"></script>
+<script src="vendor/peerjs.min.js"></script>
+<script src="js/p2p.js"></script>
+<script src="js/net.js"></script>
+<script src="js/render.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/boss.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/music.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/more.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
